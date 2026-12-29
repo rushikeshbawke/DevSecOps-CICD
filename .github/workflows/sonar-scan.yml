@@ -38,4 +38,5 @@ jobs:
 
       - name: Report skipped optional scan
         if: ${{ inputs.sonar_host_url == '' }}
-        run: echo "SonarQube scan skipped: configure SONAR_HOST_URL and SONAR_TOKEN to enable it."
+        run: |
+          echo "SonarQube scan skipped: configure SONAR_HOST_URL and SONAR_TOKEN to enable it."

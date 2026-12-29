@@ -25,4 +25,5 @@ jobs:
 
       - name: Report skipped optional scan
         if: ${{ inputs.target_url == '' || github.event_name == 'pull_request' }}
-        run: echo "DAST skipped: configure DAST_TARGET_URL with a staging URL; PR runs do not scan external targets."
+        run: |
+          echo "DAST skipped: configure DAST_TARGET_URL with a staging URL; PR runs do not scan external targets."

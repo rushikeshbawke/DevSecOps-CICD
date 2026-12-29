@@ -4,6 +4,12 @@ node_modules/
 !.env.example
 npm-debug.log*
 
+# Build outputs
+dist/
+backend/devboard-backend
+coverage/
+coverage.out
+
 # Local SQLite databases
 *.db
 *.db-journal
