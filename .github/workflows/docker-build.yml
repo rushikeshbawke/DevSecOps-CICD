@@ -1,0 +1,44 @@
+name: Docker Build
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build backend and frontend images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build backend image
+        run: |
+          docker build \
+            --build-arg GO_IMAGE=golang:1.26-alpine \
+            --tag local/devsecops-backend:${GITHUB_SHA} \
+            --file backend/Dockerfile \
+            backend
+
+      - name: Build frontend image
+        run: |
+          docker build \
+            --build-arg NODE_BUILD_IMAGE=node:26-alpine \
+            --build-arg NODE_RUNTIME_IMAGE=node:26-alpine \
+            --tag local/devsecops-frontend:${GITHUB_SHA} \
+            --file frontend/Dockerfile \
+            frontend
+
+      - name: Save images for scanning and publishing
+        run: |
+          mkdir -p image-artifacts
+          docker save --output image-artifacts/backend.tar local/devsecops-backend:${GITHUB_SHA}
+          docker save --output image-artifacts/frontend.tar local/devsecops-frontend:${GITHUB_SHA}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: container-images-${{ github.run_id }}-${{ github.run_attempt }}
+          path: image-artifacts/
+          if-no-files-found: error
+          retention-days: 1

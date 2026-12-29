@@ -1,0 +1,60 @@
+name: DevSecOps Pipeline
+
+on:
+  # push:
+    # branches:
+      # - main
+      # - master
+    # tags:
+      # - "v*"
+  # pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    uses: ./.github/workflows/code-quality.yml
+
+  sast:
+    uses: ./.github/workflows/sast.yml
+    permissions:
+      contents: read
+      security-events: write
+
+  dependency-scan:
+    uses: ./.github/workflows/dependency-scan.yml
+
+  sonar-scan:
+    uses: ./.github/workflows/sonar-scan.yml
+    with:
+      sonar_host_url: ${{ vars.SONAR_HOST_URL }}
+    secrets:
+      sonar_token: ${{ secrets.SONAR_TOKEN }}
+
+  dast:
+    uses: ./.github/workflows/dast.yml
+    with:
+      target_url: ${{ vars.DAST_TARGET_URL }}
+
+  docker-build:
+    needs:
+      - quality
+      - sast
+      - dependency-scan
+      - sonar-scan
+      - dast
+    uses: ./.github/workflows/docker-build.yml
+
+  docker-scan:
+    needs: docker-build
+    uses: ./.github/workflows/docker-scan.yml
+
+  docker-push:
+    needs: docker-scan
+    if: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')) }}
+    uses: ./.github/workflows/docker-push.yml
+    permissions:
+      contents: read
+      packages: write
