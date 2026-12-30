@@ -17,6 +17,14 @@ jobs:
         with:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
+      
+      - name: Check Go versions
+        working-directory: backend
+        run: |
+          go version
+          go env GOVERSION
+          go env GOTOOLCHAIN
+          go list -m golang.org/x/net
 
       - name: Run govulncheck                      # It checks Go code and dependencies against vulnerability information from the Go vulnerability database.
         working-directory: backend
