@@ -15,7 +15,7 @@ jobs:
 
       - uses: actions/setup-go@v7
         with:
-          go-version-file: backend/go.mod
+          go-version-file: '1.27.5'
           cache-dependency-path: backend/go.sum
       
       - name: Check Go versions
