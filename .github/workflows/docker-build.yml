@@ -16,7 +16,7 @@ jobs:
       - name: Build backend image
         run: |
           docker build \
-            --build-arg GO_IMAGE=golang:1.26-alpine \
+            --build-arg GO_IMAGE=golang:1.27.5-alpine \
             --tag local/devsecops-backend:${GITHUB_SHA} \
             --file backend/Dockerfile \
             backend

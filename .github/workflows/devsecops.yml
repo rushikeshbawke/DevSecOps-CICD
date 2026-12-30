@@ -58,3 +58,32 @@ jobs:
     permissions:
       contents: read
       packages: write
+
+  deploy:
+    name: Deploy to laptop runner
+    if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' }}
+    needs: docker-push
+    runs-on: [self-hosted, linux, x64]
+    concurrency:
+      group: laptop-deployment
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Pull and deploy
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker compose -f docker-compose.deploy.yml pull backend frontend
+          docker compose -f docker-compose.deploy.yml up -d --build --remove-orphans
