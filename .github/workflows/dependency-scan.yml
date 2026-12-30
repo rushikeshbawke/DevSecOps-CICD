@@ -13,12 +13,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
 
-      - name: Run govulncheck
+      - name: Run govulncheck                      # It checks Go code and dependencies against vulnerability information from the Go vulnerability database.
         working-directory: backend
         run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 

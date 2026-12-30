@@ -1,39 +1,52 @@
 name: Code Quality
 
 on:
-  workflow_call:
+  workflow_call:              # It is called by another workflow rather than being triggered directly by a push or pull request.
 
 permissions:
-  contents: read
+  contents: read              # Grants the workflow read-only access to repository contents through the GitHub token.
 
 jobs:
   backend:
     name: Go format, vet, and tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4          # downloads your repository's source code into the runner workspace.
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v5          # installs the Go version required by your project
         with:
-          go-version-file: backend/go.mod
-          cache-dependency-path: backend/go.sum
+          go-version-file: backend/go.mod          # Reads the Go version information from:backend/go.mod
+          cache-dependency-path: backend/go.sum    # Specifies the dependency checksum file used for caching.
+                                                   # Caching helps avoid downloading the same dependencies repeatedly.
+                                                   # Important: This assumes backend/go.sum exists.
 
       - name: Check formatting
         working-directory: backend
         run: |
-          files=$(gofmt -l .)
+          files=$(gofmt -l .)                      
           if [ -n "$files" ]; then
             printf 'Go files need formatting:\n%s\n' "$files"
             exit 1
           fi
 
-      - name: Run go vet
-        working-directory: backend
-        run: go vet ./...
+    # gofmt checks Go source formatting.
+    # -l lists files requiring formatting.
+    # . refers to the current directory.
+    # $() captures command output.
+    # files stores the list of unformatted files.                                        
+    # Prints the names of files that need formatting.
+
+      - name: Run go vet                 # go vet is a static analysis tool included with Go.
+                                         # It identifies suspicious programming constructs that may indicate bugs.
+        working-directory: backend       # specifies file location
+        run: go vet ./...                # Important distinction: go vet is a bug-detection tool, not a complete security vulnerability scanner.
 
       - name: Run Go tests
         working-directory: backend
         run: go test ./...
+  
+  # The backend and frontend jobs run independently and can execute in parallel.
+  # This reduces pipeline execution time compared with running them sequentially.
 
   frontend:
     name: Frontend lint, tests, and build
@@ -44,12 +57,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 26
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache: npm                                            # Enables npm dependency caching
+          cache-dependency-path: frontend/package-lock.json     # Uses the frontend lockfile for the cache key
 
       - name: Install dependencies
         working-directory: frontend
-        run: npm ci --legacy-peer-deps
+        run: npm ci --legacy-peer-deps                          # npm ci performs a clean dependency installation using package-lock.json.
 
       - name: Lint
         working-directory: frontend
