@@ -13,7 +13,8 @@ permissions:
 
 jobs:
   zap-baseline:
-    name: OWASP ZAP baseline scan
+    name: OWASP ZAP baseline scan         # OWASP ZAP is a DAST (Dynamic Application Security Testing) tool.
+                                          # It scans a running application to identify security vulnerabilities.
     runs-on: ubuntu-latest
     steps:
       - name: Run passive baseline scan against staging

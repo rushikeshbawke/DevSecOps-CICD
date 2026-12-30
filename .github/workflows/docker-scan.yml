@@ -22,7 +22,7 @@ jobs:
           docker load --input image-artifacts/frontend.tar
 
       - name: Scan backend image
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
           image-ref: local/devsecops-backend:${{ github.sha }}
           format: table
@@ -32,7 +32,7 @@ jobs:
           exit-code: "1"
 
       - name: Scan frontend image
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
           image-ref: local/devsecops-frontend:${{ github.sha }}
           format: table
