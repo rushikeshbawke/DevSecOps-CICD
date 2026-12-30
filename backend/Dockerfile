@@ -1,5 +1,5 @@
 # Override GO_IMAGE for local builds without a dhi.io login (see .env.example).
-ARG GO_IMAGE=dhi.io/golang:1-alpine
+ARG GO_IMAGE=golang:1.27.5-alpine
 
 FROM ${GO_IMAGE} AS builder
 
@@ -9,18 +9,16 @@ COPY go.mod go.sum ./
 RUN go mod download
 
 COPY . .
-RUN CGO_ENABLED=0 go build -o devboard-backend .
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -o /devboard-backend .
 
-FROM ${GO_IMAGE}
+FROM gcr.io/distroless/static-debian12:nonroot
 
 WORKDIR /app
 
-COPY --from=builder /app/devboard-backend ./devboard-backend
-
-RUN chmod +x ./devboard-backend
-
-USER 65532:65532
+COPY --from=builder /devboard-backend /app/devboard-backend
 
 EXPOSE 8080
 
-ENTRYPOINT ["./devboard-backend"]
+USER 65532:65532
+
+ENTRYPOINT ["/app/devboard-backend"]
