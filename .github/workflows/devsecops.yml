@@ -7,7 +7,7 @@ on:
       - master
     tags:
       - "v*"
-  # pull_request:
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -57,7 +57,9 @@ jobs:
     uses: ./.github/workflows/docker-push.yml
     permissions:
       contents: read
-      packages: write
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
   deploy:
     name: Deploy to laptop runner
@@ -69,21 +71,20 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: read
-      packages: read
     steps:
       - uses: actions/checkout@v4
 
-      - name: Log in to GitHub Container Registry
+      - name: Login to Docker Hub
         uses: docker/login-action@v3
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ github.token }}
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Pull and deploy
         env:
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
           IMAGE_TAG: ${{ github.sha }}
         run: |
           docker compose -f docker-compose.deploy.yml pull backend frontend
-          docker compose -f docker-compose.deploy.yml up -d --build --remove-orphans
+          docker compose -f docker-compose.deploy.yml up -d --no-build --remove-orphans

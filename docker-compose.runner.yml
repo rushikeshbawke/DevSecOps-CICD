@@ -1,0 +1,13 @@
+services:
+  github-runner:
+    image: ghcr.io/myoung34/docker-github-actions-runner:latest
+    container_name: devsecops-cicd-runner
+    restart: unless-stopped
+    environment:
+      RUNNER_SCOPE: repo
+      REPO_URL: https://github.com/rushikeshbawke/DevSecOps-CICD
+      RUNNER_NAME: devsecops-cicd-laptop
+      ACCESS_TOKEN: ${GITHUB_TOKEN:?Set GITHUB_TOKEN in your shell}
+      LABELS: self-hosted,linux,x64
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
