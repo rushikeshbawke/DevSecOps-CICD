@@ -1,3 +1,4 @@
+name: github-runner
 services:
   github-runner:
     image: ghcr.io/myoung34/docker-github-actions-runner:latest  # pin a version or digest
