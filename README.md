@@ -98,6 +98,17 @@ The deployment binds PostgreSQL only inside the Compose network. The backend is 
 
 The main pipeline is [devsecops.yml](.github/workflows/devsecops.yml). It runs on pull requests, pushes to `main` or `master`, version tags matching `v*`, and manual `workflow_dispatch` runs.
 
+### Prepare the self-hosted runner host
+
+The laptop deployment job uses a Docker-based self-hosted runner. On its Ubuntu or Debian host, install Docker Engine and the Compose plugin before starting the runner:
+
+```bash
+sudo bash scripts/install-runner-dependencies.sh
+docker compose -f docker-compose.runner.yml up -d
+```
+
+The script installs Docker Engine, Docker CLI, Buildx, and Docker Compose from Docker's official APT repository. It does not configure runner registration credentials; set `RUNNER_PAT` as described in `docker-compose.runner.yml` before starting the runner. GitHub-hosted CI jobs continue to install their Go and Node versions through their workflow setup actions.
+
 ```text
 Code quality  ─┐
 SAST          ─┼─> Docker build -> Docker image scan -> Docker Hub publish -> laptop deployment
