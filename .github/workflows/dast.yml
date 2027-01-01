@@ -4,13 +4,12 @@ on:
   workflow_call:
     inputs:
       target_url:
-        description: URL of the deployed application to scan
+        description: Reachable URL of the deployed application to scan
         required: true
         type: string
 
 permissions:
   contents: read
-  issues: write
 
 jobs:
   zap-baseline:

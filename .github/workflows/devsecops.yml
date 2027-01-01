@@ -86,7 +86,7 @@ jobs:
   dast:
     name: Post-Deployment DAST
     needs: deploy
-    if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' }}
+    if: ${{ (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && vars.DAST_TARGET_URL != '' }}
     uses: ./.github/workflows/dast.yml
     with:
       target_url: ${{ vars.DAST_TARGET_URL }}

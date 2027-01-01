@@ -156,7 +156,7 @@ Configure repository variables and secrets under **Settings → Secrets and vari
 | `DOCKERHUB_TOKEN` | Secret | Docker Hub access token used for login and push |
 | `POSTGRES_PASSWORD` | Secret | Database password used by the laptop deployment |
 
-SonarQube and DAST are skipped rather than failing when their configuration is absent. This keeps pull request and core build feedback available, but should not replace configuring the optional controls in an environment that requires those checks.
+SonarQube is skipped when its configuration is absent. DAST runs after deployment on `main` or `master` only when `DAST_TARGET_URL` is set; otherwise the DAST job is skipped. Set it to an HTTP(S) URL reachable from the self-hosted runner and the ZAP action container. `localhost` inside a container refers to that container, and the deployment currently binds its frontend port to host loopback only.
 
 Docker Hub publishing requires Actions permissions and a valid Docker Hub token. `GITHUB_TOKEN` is not used for Docker Hub.
 
