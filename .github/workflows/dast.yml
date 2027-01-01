@@ -4,27 +4,46 @@ on:
   workflow_call:
     inputs:
       target_url:
-        description: Staging URL to scan; leave empty to skip this optional scan.
-        required: false
+        description: URL of the deployed application to scan
+        required: true
         type: string
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   zap-baseline:
-    name: OWASP ZAP baseline scan         # OWASP ZAP is a DAST (Dynamic Application Security Testing) tool.
-                                          # It scans a running application to identify security vulnerabilities.
-    runs-on: ubuntu-latest
+    name: OWASP ZAP Baseline Scan
+    runs-on: [self-hosted, linux, x64]
+
     steps:
-      - name: Run passive baseline scan against staging
-        if: ${{ inputs.target_url != '' && github.event_name != 'pull_request' }}
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check application availability
+        env:
+          TARGET_URL: ${{ inputs.target_url }}
+        run: |
+          echo "Checking deployed application..."
+
+          for i in $(seq 1 12); do
+            if curl --fail --silent --output /dev/null "$TARGET_URL"; then
+              echo "Application is reachable."
+              exit 0
+            fi
+
+            echo "Waiting for application..."
+            sleep 5
+          done
+
+          echo "Application is not reachable."
+          exit 1
+
+      - name: Run OWASP ZAP Baseline Scan
         uses: zaproxy/action-baseline@v0.14.0
         with:
           target: ${{ inputs.target_url }}
           fail_action: true
-
-      - name: Report skipped optional scan
-        if: ${{ inputs.target_url == '' || github.event_name == 'pull_request' }}
-        run: |
-          echo "DAST skipped: configure DAST_TARGET_URL with a staging URL; PR runs do not scan external targets."
+          allow_issue_writing: false
+          artifact_name: zap-scan-report
